@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Habit League",
+    "slug": "habit-league",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "scheme": "habitleague",
+    "userInterfaceStyle": "automatic",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "io.github.harshalgala.habitleague",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "io.github.harshalgala.habitleague",
+      "adaptiveIcon": {
+        "backgroundColor": "#2743D9",
+        "foregroundImage": "./assets/icon-foreground.png",
+        "monochromeImage": "./assets/icon-monochrome.png"
+      },
+      "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+      "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.SYSTEM_ALERT_WINDOW"]
+    },
+    "plugins": [
+      "expo-router",
+      "./plugins/dialog-color.js",
+      "expo-sqlite",
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-localization",
+      "expo-font",
+      ["expo-notifications", { "icon": "./assets/icon-notification.png", "color": "#2743D9", "defaultChannel": "reminders" }],
+      ["expo-splash-screen", { "backgroundColor": "#F3F4F9", "image": "./assets/splash.png", "imageWidth": 120, "dark": { "backgroundColor": "#0D1020", "image": "./assets/splash.png" } }]
+    ],
+    "experiments": { "typedRoutes": true, "reactCompiler": true }
+  }
+}
