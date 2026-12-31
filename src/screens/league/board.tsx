@@ -31,13 +31,13 @@ function BoardLine({ row, me, live, onChange, group }: { row: Ranked } & Omit<Pr
     : [`${row.done} of ${row.planned} done`, [row.streak > 1 ? `streak ${row.streak}` : null, row.comeback !== null ? `comeback ${row.comeback}` : null].filter(Boolean).join(' · ')].filter(Boolean);
   const place = row.place === null ? 'Not ranked' : `Place ${row.place}`;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: mine ? colors.accentSoft : undefined }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: mine || !live ? 0 : spacing.sm, backgroundColor: mine ? colors.accentSoft : undefined }}>
       <Pressable
         disabled={mine}
         accessibilityRole={mine ? undefined : 'button'}
         accessibilityLabel={`${place}, ${name}, score ${row.score}, ${facts.join(', ')}`}
         onPress={() => router.push({ pathname: '/person', params: { id: row.id, name: row.name, color: row.color, group: group?.mine ? group.id : '' } })}
-        style={({ pressed }) => ({ flex: 1, minHeight: 68, paddingLeft: spacing.md, paddingRight: mine || !live ? spacing.lg : 0, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, opacity: pressed ? 0.6 : 1 })}>
+        style={({ pressed }) => ({ flex: 1, minHeight: 68, paddingLeft: spacing.md, paddingRight: mine || !live ? spacing.lg : spacing.sm, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md, opacity: pressed ? 0.6 : 1 })}>
         <Place place={row.place} />
         <Avatar name={row.name} color={row.color} />
         <View style={{ flex: 1 }}>
