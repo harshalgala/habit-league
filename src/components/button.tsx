@@ -59,19 +59,24 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
   );
 }
 
-export function IconButton({ icon, label, onPress, color, disabled }: { icon: IconName; label: string; onPress: () => void; color?: string; disabled?: boolean }) {
+/** `done` switches the button off without fading it and fills its background, for something that can only be done once. */
+export function IconButton({ icon, label, onPress, color, disabled, done }: { icon: IconName; label: string; onPress: () => void; color?: string; disabled?: boolean; done?: boolean }) {
+  const colors = useColors();
   return (
     <Pressable
+      key={done ? 'done' : 'open'}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled }}
-      disabled={disabled}
+      accessibilityState={{ disabled: !!(disabled || done) }}
+      disabled={disabled || done}
       onPress={onPress}
       style={({ pressed }) => ({
         width: TOUCH,
         height: TOUCH,
         alignItems: 'center',
         justifyContent: 'center',
+        borderRadius: TOUCH / 2,
+        backgroundColor: done ? colors.accentSoft : undefined,
         opacity: disabled ? 0.35 : pressed ? 0.5 : 1,
       })}>
       <Icon name={icon} color={color} />

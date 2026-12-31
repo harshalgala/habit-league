@@ -9,6 +9,7 @@ import { Txt } from './text';
 export function Field({ label, error, hint, ref, ...props }: TextInputProps & { label: string; error?: string | null; hint?: string; ref?: Ref<ComponentRef<typeof TextInput>> }) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
+  const border = error || focused ? 2 : 1;
   return (
     <View style={{ gap: spacing.xs }}>
       <Txt variant="label" color="muted">{label}</Txt>
@@ -33,14 +34,15 @@ export function Field({ label, error, hint, ref, ...props }: TextInputProps & { 
           {
             lineHeight: undefined,
             minHeight: 52,
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.md,
+            // The border takes its width from the padding, so text stays still when it thickens.
+            paddingHorizontal: spacing.md + 2 - border,
+            paddingVertical: spacing.md + 2 - border,
             color: colors.text,
             backgroundColor: colors.surface,
             borderRadius: radius.md,
             borderCurve: 'continuous',
-            borderWidth: 2,
-            borderColor: error ? colors.danger : focused ? colors.accent : colors.surface,
+            borderWidth: border,
+            borderColor: error ? colors.danger : focused ? colors.accent : colors.outline,
           },
           props.style,
         ]}

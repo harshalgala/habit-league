@@ -8,6 +8,7 @@ import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { Appearance } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
+import { iconFonts } from '@/components/glyph';
 import { startEffects } from '@/data/effects';
 import { useHabits } from '@/data/habits';
 import { ACTIONS, clearShown } from '@/data/notifications';
@@ -35,7 +36,7 @@ function useReminderTaps(ready: boolean) {
 }
 
 export default function RootLayout() {
-  const [loaded, fontError] = useFonts({ BarlowCondensed_600SemiBold });
+  const [loaded, fontError] = useFonts({ BarlowCondensed_600SemiBold, ...iconFonts });
   const ready = loaded || !!fontError;
   const colors = useColors();
   const mode = useMode();

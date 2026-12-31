@@ -1,8 +1,9 @@
-import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import { View } from 'react-native';
 import { useColors } from '@/theme';
+import type { GLYPHS } from './glyphs';
+import { Glyph, type GlyphNames } from './glyph';
 
-type Names = Exclude<SymbolViewProps['name'], string>;
-const pair = (ios: Names['ios'], android: Names['android']): Names => ({ ios, android, web: android });
+const pair = (ios: GlyphNames['ios'], android: keyof typeof GLYPHS): GlyphNames => ({ ios, android, web: android });
 
 /** The icons people can pick for a habit, with the words a screen reader says. */
 export const HABIT_ICONS = {
@@ -59,14 +60,8 @@ export function Icon({ name, size = 24, color }: { name: string; size?: number; 
   const colors = useColors();
   const source = name in UI ? UI[name as keyof typeof UI] : (HABIT_ICONS[name as keyof typeof HABIT_ICONS] ?? HABIT_ICONS.star).name;
   return (
-    <SymbolView
-      name={source}
-      size={size}
-      tintColor={color ?? colors.text}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-      style={{ width: size, height: size }}
-    />
+    <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size }}>
+      <Glyph name={source} size={size} color={color ?? colors.text} />
+    </View>
   );
 }
