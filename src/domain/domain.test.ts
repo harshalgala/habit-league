@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fromBackup, toBackup } from './backup';
 import { openQuestions, timeAway } from './check-in';
-import { addDays, dayOf, eachDay, momentOf, weekday, weekStart } from './dates';
-import { applyFix, diagnose, goalSize, snooze, suggestedToday, withSchedule } from './diagnosis';
+import { addDays, dayOf, eachDay, momentOf, relativeDayInText, weekday, weekStart } from './dates';
+import { applyFix, diagnose, goalSize, snooze, suggestedToday, withReminder, withSchedule, withTimeOfDay } from './diagnosis';
 import { weekScore } from './league-score';
 import { dayProgress, periodsOf } from './periods';
 import { MAX_REMINDERS, planReminders } from './reminders';
@@ -56,6 +56,27 @@ describe('dates', () => {
     expect(dayOf(oneAm)).toBe('2026-03-03');
     expect(dayOf(oneAm, 3)).toBe('2026-03-02');
     expect(momentOf('2026-03-02', '01:00', 3).getTime()).toBe(oneAm.getTime());
+  });
+});
+
+it('names a day inside a sentence', () => {
+  expect(relativeDayInText(MON, MON)).toBe('today');
+  expect(relativeDayInText(MON, addDays(MON, 1))).toBe('yesterday');
+  expect(relativeDayInText(MON, addDays(MON, 3))).toMatch(/^Monday/);
+});
+
+describe('time of day and reminder agree', () => {
+  it('moves the time of day with the reminder', () => {
+    const at = (time: string) => withReminder(habit({ timeOfDay: 'morning' }), time).timeOfDay;
+    expect(['07:30', '13:00', '21:05', '00:30'].map(at)).toEqual(['morning', 'afternoon', 'evening', 'evening']);
+    expect(withReminder(habit({ timeOfDay: 'anytime' }), '21:05').timeOfDay).toBe('anytime');
+  });
+  it('moves the reminder only when it no longer fits', () => {
+    const h = habit({ timeOfDay: 'evening', reminder: '21:30' });
+    expect(withTimeOfDay(h, 'morning').reminder).toBe('08:00');
+    expect(withTimeOfDay(h, 'evening').reminder).toBe('21:30');
+    expect(withTimeOfDay(h, 'anytime').reminder).toBe('21:30');
+    expect(withTimeOfDay(habit(), 'morning').reminder).toBeNull();
   });
 });
 

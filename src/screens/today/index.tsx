@@ -8,7 +8,7 @@ import { Txt } from '@/components/text';
 import { useHabits } from '@/data/habits';
 import { TEMPLATES } from '@/data/templates';
 import { openQuestions, timeAway } from '@/domain/check-in';
-import { relativeDay } from '@/domain/dates';
+import { relativeDayInText } from '@/domain/dates';
 import { diagnose, suggestedToday } from '@/domain/diagnosis';
 import { activeHabits, dayProgress, isDue, planOn } from '@/domain/periods';
 import { TIMES_OF_DAY, type DateKey, type Habit } from '@/domain/types';
@@ -79,7 +79,7 @@ export function Today() {
           {total ? (
             <>
               <Txt variant="score">{done === total ? 'All done' : `${done} of ${total}`}</Txt>
-              <Txt color="muted">{done === total ? relativeDay(date, today).toLowerCase() : `done ${relativeDay(date, today).toLowerCase()}`}</Txt>
+              <Txt color="muted">{done === total ? relativeDayInText(date, today) : `done ${relativeDayInText(date, today)}`}</Txt>
             </>
           ) : (
             <Txt variant="title">{date === today ? 'Nothing planned today' : 'Nothing was planned'}</Txt>

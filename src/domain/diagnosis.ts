@@ -14,6 +14,22 @@ export const DEFAULT_TIMES: Record<TimeOfDay, string> = {
   anytime: '18:00',
 };
 
+/** The small hours belong to the evening before. */
+const partOfDay = (time: string): TimeOfDay => (time < '04:00' ? 'evening' : time < '12:00' ? 'morning' : time < '17:00' ? 'afternoon' : 'evening');
+
+type Timing = Pick<Habit, 'timeOfDay' | 'reminder'>;
+// A habit never says "Morning, reminder at 9 PM": changing one moves the other. "Any time" goes with every reminder.
+export const withReminder = <H extends Timing>(habit: H, reminder: string): H => ({
+  ...habit,
+  reminder,
+  timeOfDay: habit.timeOfDay === 'anytime' ? 'anytime' : partOfDay(reminder),
+});
+export const withTimeOfDay = <H extends Timing>(habit: H, timeOfDay: TimeOfDay): H => ({
+  ...habit,
+  timeOfDay,
+  reminder: habit.reminder && timeOfDay !== 'anytime' && partOfDay(habit.reminder) !== timeOfDay ? DEFAULT_TIMES[timeOfDay] : habit.reminder,
+});
+
 export type Fix =
   | { type: 'remind'; time: string }
   | { type: 'move'; timeOfDay: TimeOfDay; time: string }
@@ -165,7 +181,7 @@ export function applyFix(habit: Habit, fix: Fix, today: DateKey): Habit {
   const tuned = { ...habit, tunedOn: today };
   switch (fix.type) {
     case 'remind':
-      return { ...tuned, reminder: fix.time };
+      return withReminder(tuned, fix.time);
     case 'move':
       return { ...tuned, timeOfDay: fix.timeOfDay, reminder: fix.time };
     case 'easy':

@@ -73,3 +73,5 @@ export function relativeDay(key: DateKey, today: DateKey) {
   if (ago === 1) return 'Yesterday';
   return formatDay(key, { weekday: 'long', day: 'numeric', month: 'long' });
 }
+/** For the middle of a sentence: "yesterday", but still "Monday, December 28". */
+export const relativeDayInText = (key: DateKey, today: DateKey) => (daysBetween(key, today) < 2 ? relativeDay(key, today).toLowerCase() : relativeDay(key, today));

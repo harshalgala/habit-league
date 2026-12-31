@@ -5,7 +5,7 @@ import { Chip, Panel } from '@/components/layout';
 import { Txt } from '@/components/text';
 import { useHabits } from '@/data/habits';
 import { haptics } from '@/data/haptics';
-import { relativeDay } from '@/domain/dates';
+import { relativeDayInText } from '@/domain/dates';
 import type { Question } from '@/domain/check-in';
 import type { Suggestion } from '@/domain/diagnosis';
 import { REASONS, type DateKey } from '@/domain/types';
@@ -27,7 +27,7 @@ export function MissCard({ question, more }: { question: Question; more: number 
           {week ? `What got in the way of ${habit.name} last week?` : `What got in the way of ${habit.name}?`}
         </Txt>
         <Txt variant="small" color="muted">
-          {week ? 'It fell short of the plan.' : `Not logged ${relativeDay(date, today).toLowerCase()}.`}
+          {week ? 'It fell short of the plan.' : `Not logged ${relativeDayInText(date, today)}.`}
           {more ? ` ${plural(more, 'more question')} after this.` : ''}
         </Txt>
       </View>

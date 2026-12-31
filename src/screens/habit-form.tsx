@@ -10,6 +10,7 @@ import { Txt } from '@/components/text';
 import { useHabits, type Draft } from '@/data/habits';
 import { askToNotify } from '@/data/notifications';
 import { suggestedTime } from '@/data/templates';
+import { withReminder, withTimeOfDay } from '@/domain/diagnosis';
 import { WEEKDAYS } from '@/domain/dates';
 import { TIMES_OF_DAY } from '@/domain/types';
 import { radius, spacing, TOUCH, useColors } from '@/theme';
@@ -113,10 +114,10 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
 
       <View style={{ gap: spacing.md }}>
         <Txt variant="heading" accessibilityRole="header">When</Txt>
-        <Choices label="Time of day" value={draft.timeOfDay} options={TIMES_OF_DAY.map((value) => ({ value, label: TIME_NAMES[value] }))} onChange={(timeOfDay) => change({ timeOfDay })} />
+        <Choices label="Time of day" value={draft.timeOfDay} options={TIMES_OF_DAY.map((value) => ({ value, label: TIME_NAMES[value] }))} onChange={(timeOfDay) => setDraft((d) => withTimeOfDay(d, timeOfDay))} />
         <Section>
           <SwitchRow title="Reminder" detail="Skipped once you've logged it" on={!!draft.reminder} onChange={(on) => void setReminder(on)} />
-          {draft.reminder ? <TimeRow title="Time" time={draft.reminder} onChange={(reminder) => change({ reminder })} /> : null}
+          {draft.reminder ? <TimeRow title="Time" time={draft.reminder} onChange={(reminder) => setDraft((d) => withReminder(d, reminder))} /> : null}
           {draft.reminder ? <OnTimeRow /> : null}
         </Section>
       </View>
