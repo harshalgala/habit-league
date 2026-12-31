@@ -21,6 +21,7 @@ For requests to arrive by themselves, both people need to prove their number wit
 
 ## Before you publish
 
-- Turn on CAPTCHA and check the rate limits under *Authentication*, so nobody can run up your email or text-message bill.
+- Check the limits under *Authentication → Rate Limits*, and set a spending cap with your email and text-message providers, so nobody can run up your bill.
+- Leave CAPTCHA off for now. The app doesn't show one yet, so turning it on would block every sign-in.
 - Read the `reports` table regularly. App stores expect reports about people to be handled.
 - Both stores ask for a privacy policy page and a way to request account deletion on the web, as well as the one in the app.
