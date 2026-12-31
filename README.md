@@ -4,6 +4,13 @@
 
 Most habit apps work until the first bad week. This one plans for it: every habit has a version small enough for your worst day, a miss leads to a useful change, and coming back counts for more than never slipping.
 
+<p>
+  <img src="docs/images/miss.png" width="24%" alt="Today screen. A card asks what got in the way of Read, with the answers Forgot, Tired, No time and Didn't want to.">
+  <img src="docs/images/suggestion.png" width="24%" alt="A suggestion: you've missed push-ups 4 times lately when tired. Move it to the morning?">
+  <img src="docs/images/habit.png" width="24%" alt="One habit's page: a 24 day streak, comeback score 100, and a calendar of tiny, normal and stretch days.">
+  <img src="docs/images/league.png" width="24%" alt="League board with three friends ranked by weekly score, and a group called Morning crew.">
+</p>
+
 ## What it does
 
 | | |
