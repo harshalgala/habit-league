@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import type { Change } from '@/domain/sync';
 import type { DateKey } from '@/domain/types';
 import { config } from './config';
 import type { BoardRow, Person } from './rank';
@@ -41,7 +42,7 @@ const MESSAGES: Record<string, string> = {
   not_owner: 'Only the person who runs the group can do that.',
   not_a_member: "You're not in this group any more.",
   not_connected: "You're not connected to this person any more.",
-  backup_too_big: 'Your history is too large to back up online. Export a file instead.',
+  sync_too_big: 'Your history is too large to keep online. Save a backup file instead.',
   too_many_reports: 'You have sent many reports today. Try again tomorrow.',
   otp_expired: 'That code is wrong or has expired. Check it or send a new one.',
   over_email_send_rate_limit: 'Too many codes sent. Wait a few minutes and try again.',
@@ -107,8 +108,10 @@ export const api = {
   newGroupCode: (id: string) => rpc<string>('new_group_code', { gid: id }),
   removeMember: (id: string, person: string) => rpc<void>('remove_member', { gid: id, person }),
 
-  saveBackup: (data: unknown) => rpc<void>('save_backup', { data }),
-  loadBackup: () => rpc<{ data: unknown; updated_at: string } | null>('load_backup'),
-  deleteBackup: () => rpc<void>('delete_backup'),
+  /** null when the account keeps no habits yet. */
+  syncStatus: () => rpc<{ habits: number } | null>('sync_status'),
+  sync: (copy: string | null, since: number, changes: Change[]) =>
+    rpc<{ gone: true } | { copy: string; seq: number; applied: boolean; rows: Change[] }>('sync', { copy, since, changes }),
+  eraseSync: () => rpc<void>('erase_sync'),
   deleteAccount: () => rpc<void>('delete_account'),
 };

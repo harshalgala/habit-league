@@ -1,10 +1,12 @@
 import * as Linking from 'expo-linking';
 import { useState } from 'react';
-import { Share, View } from 'react-native';
+import { View } from 'react-native';
 import { Button } from '@/components/button';
 import { Field } from '@/components/fields';
 import { Choices, Panel, Row, Screen, Section } from '@/components/layout';
+import { ShareButton } from '@/components/share-button';
 import { Txt } from '@/components/text';
+import { share } from '@/data/share';
 import { api } from '@/league/api';
 import { config } from '@/league/config';
 import { dialPrefix } from '@/league/dial-code';
@@ -50,7 +52,7 @@ export function AddFriend() {
   const text = (friend: string) => {
     const to = friend.includes('@') ? `mailto:${friend}?subject=${encodeURIComponent('Habit League')}&` : `sms:${friend.replace(/[\s().-]/g, '')}?`;
     // Phones without a mail or SMS app still get the share sheet.
-    Linking.openURL(`${to}body=${encodeURIComponent(message)}`).catch(() => Share.share({ message }));
+    Linking.openURL(`${to}body=${encodeURIComponent(message)}`).catch(() => share(message));
   };
 
   return (
@@ -60,7 +62,7 @@ export function AddFriend() {
         <Txt variant="score" selectable accessibilityLabel={`Your friend code: ${data.me.code.split('').join(' ')}`}>{mine}</Txt>
         <Txt variant="small" color="muted">Anyone who enters it becomes your friend straight away.</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          <Button title="Share code" icon="share" style={{ flexGrow: 1 }} onPress={() => void Share.share({ message })} />
+          <ShareButton title="Share code" message={message} style={{ flexGrow: 1 }} />
           <Button title="New code" variant="secondary" hint="Your old code stops working" loading={other.busy === 'new'} onPress={() => void other.run('new', () => change(() => api.newFriendCode()))} />
         </View>
         {other.error ? <Txt color="danger" accessibilityRole="alert">{other.error}</Txt> : null}

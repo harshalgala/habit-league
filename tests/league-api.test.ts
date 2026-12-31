@@ -73,11 +73,6 @@ it('goes from sign-in to a shared board with the calls the app makes', async () 
   expect((await api.group(own, WEEK)).mine).toBe(true);
   expect(await api.newGroupCode(own)).toMatch(/^\w{8}$/);
 
-  await api.saveBackup({ app: 'habit-league', habits: [] });
-  expect((await api.loadBackup())!.data).toEqual({ app: 'habit-league', habits: [] });
-  await api.deleteBackup();
-  expect(await api.loadBackup()).toBeNull();
-
   await api.block(board[0].id);
   expect((await api.league(WEEK)).blocked.map((p) => p.name)).toEqual(['Meera Shah']);
   await api.unblock(board[0].id);

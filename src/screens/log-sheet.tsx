@@ -2,8 +2,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button } from '@/components/button';
+import { goBack } from '@/components/go-back';
 import { Chip, Section } from '@/components/layout';
 import { Mark, type MarkState } from '@/components/mark';
+import { Sheet } from '@/components/sheet';
 import { Txt } from '@/components/text';
 import { useHabits, type Mark as Change } from '@/data/habits';
 import { haptics } from '@/data/haptics';
@@ -17,7 +19,7 @@ function Option({ mark, title, detail, on, onPress }: { mark: MarkState; title: 
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       accessibilityLabel={[title, detail].filter(Boolean).join(', ')}
       onPress={onPress}
       style={({ pressed }) => ({
@@ -39,7 +41,6 @@ function Option({ mark, title, detail, on, onPress }: { mark: MarkState; title: 
 }
 
 export function LogSheet({ id, date, ask }: { id: string; date: DateKey; ask?: boolean }) {
-  const colors = useColors();
   const habit = useHabits((s) => s.habits.find((h) => h.id === id));
   const entry = useHabits((s) => s.logs[id]?.[date]);
   const today = useHabits((s) => s.today);
@@ -51,15 +52,18 @@ export function LogSheet({ id, date, ask }: { id: string; date: DateKey; ask?: b
     if (change.status === 'done') haptics.success();
     else haptics.tick();
     mark(id, date, change);
-    router.back();
+    goBack();
   };
 
   return (
-    <View style={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.lg, backgroundColor: colors.background }}>
-      <View style={{ gap: 2 }}>
-        <Txt variant="title" accessibilityRole="header">{habit.name}</Txt>
-        <Txt color="muted">{relativeDay(date, today)}</Txt>
-      </View>
+    <Sheet
+      label={`Log ${habit.name}`}
+      header={
+        <View style={{ gap: 2 }}>
+          <Txt variant="title" accessibilityRole="header">{habit.name}</Txt>
+          <Txt color="muted">{relativeDay(date, today)}</Txt>
+        </View>
+      }>
       <Section>
         {SIZES.map((size) => (
           <Option
@@ -94,11 +98,11 @@ export function LogSheet({ id, date, ask }: { id: string; date: DateKey; ask?: b
             variant="plain"
             onPress={() => {
               clear(id, date);
-              router.back();
+              goBack();
             }}
           />
         ) : null}
       </View>
-    </View>
+    </Sheet>
   );
 }

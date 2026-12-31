@@ -1,16 +1,21 @@
 import { Children, Fragment, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, View, type StyleProp, type ViewStyle } from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, spacing, TOUCH, useColors } from '@/theme';
 import { Icon } from './icon';
+import { ScrollArea } from './scroll-area';
+import { spoken } from './spoken';
 import { Txt } from './text';
+import { Toggle } from './toggle';
+
+/** Keeps lines readable on tablets, unfolded phones and computers. */
+export const COLUMN = 640;
 
 export function Screen({ children, refresh }: { children: ReactNode; refresh?: React.ReactElement<any> }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   return (
-    <KeyboardAwareScrollView
+    <ScrollArea
       style={{ flex: 1, backgroundColor: colors.background }}
       contentInsetAdjustmentBehavior="automatic"
       keyboardShouldPersistTaps="handled"
@@ -20,13 +25,12 @@ export function Screen({ children, refresh }: { children: ReactNode; refresh?: R
         padding: spacing.lg,
         gap: spacing.xl,
         paddingBottom: spacing.xxl + insets.bottom,
-        // Keeps lines readable on tablets and unfolded phones.
         width: '100%',
-        maxWidth: 640,
+        maxWidth: COLUMN,
         alignSelf: 'center',
       }}>
       {children}
-    </KeyboardAwareScrollView>
+    </ScrollArea>
   );
 }
 
@@ -122,17 +126,16 @@ export function SwitchRow({ title, detail, on, onChange }: { title: string; deta
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityLabel={title}
-      accessibilityHint={detail}
-      accessibilityState={{ checked: on }}
+      {...spoken(title, detail)}
+      aria-checked={on}
       onPress={() => onChange(!on)}
       style={{ minHeight: 56, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
       <View style={{ flex: 1, gap: 2 }}>
         <Txt>{title}</Txt>
         {detail ? <Txt variant="small" color="muted">{detail}</Txt> : null}
       </View>
-      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-        <Switch value={on} trackColor={{ true: colors.accent, false: colors.outline }} thumbColor={on ? colors.onAccent : colors.surface} />
+      <View pointerEvents="none" aria-hidden>
+        <Toggle on={on} />
       </View>
     </Pressable>
   );
@@ -151,19 +154,21 @@ export function Choices<T extends string | number>({ label, options, value, onCh
   );
 }
 
-export function Chip({ label, spoken, on, onPress, role, grow }: { label: string; spoken?: string; on?: boolean; onPress: () => void; role: 'radio' | 'checkbox' | 'button'; grow?: boolean }) {
+export function Chip({ label, spoken, on, onPress, role, grow, narrow }: { label: string; spoken?: string; on?: boolean; onPress: () => void; role: 'radio' | 'checkbox' | 'button'; grow?: boolean; narrow?: boolean }) {
   const colors = useColors();
   return (
     <Pressable
       accessibilityRole={role}
       accessibilityLabel={spoken ?? label}
-      accessibilityState={role === 'button' ? undefined : { checked: !!on }}
+      aria-checked={role === 'button' ? undefined : !!on}
       onPress={onPress}
       style={({ pressed }) => ({
         minHeight: TOUCH,
-        minWidth: TOUCH,
+        // Seven days have to fit side by side on the narrowest phones.
+        minWidth: narrow ? 36 : TOUCH,
         flexGrow: grow ? 1 : 0,
-        paddingHorizontal: spacing.md,
+        flexBasis: narrow ? 0 : undefined,
+        paddingHorizontal: narrow ? 0 : spacing.md,
         paddingVertical: spacing.sm,
         borderRadius: radius.md,
         borderCurve: 'continuous',

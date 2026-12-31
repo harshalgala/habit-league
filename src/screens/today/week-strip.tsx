@@ -12,7 +12,7 @@ export function WeekStrip({ selected, onSelect }: { selected: DateKey; onSelect:
   const colors = useColors();
   const { habits, logs, today } = useHabits();
   return (
-    <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Day" style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
       {eachDay(addDays(today, -6), today).map((date) => {
         const { done, total } = dayProgress(habits, logs, date);
         const state: MarkState = !total ? 'none' : done === total ? 'normal' : done ? 'tiny' : date === today ? 'open' : 'missed';
@@ -20,8 +20,8 @@ export function WeekStrip({ selected, onSelect }: { selected: DateKey; onSelect:
         return (
           <Pressable
             key={date}
-            accessibilityRole="button"
-            accessibilityState={{ selected: on }}
+            accessibilityRole="radio"
+            aria-checked={on}
             accessibilityLabel={`${relativeDay(date, today)}, ${total ? `${done} of ${total} done` : 'nothing planned'}`}
             onPress={() => onSelect(date)}
             style={({ pressed }) => ({

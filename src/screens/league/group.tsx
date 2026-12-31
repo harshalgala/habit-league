@@ -1,8 +1,11 @@
 import { router, Stack } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, RefreshControl, Share, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
+import { ask } from '@/components/ask';
 import { Button } from '@/components/button';
+import { goBack } from '@/components/go-back';
 import { Choices, Panel, Row, Screen, Section } from '@/components/layout';
+import { ShareButton } from '@/components/share-button';
 import { Txt } from '@/components/text';
 import { useHabits } from '@/data/habits';
 import { addDays, weekStart } from '@/domain/dates';
@@ -45,11 +48,11 @@ export function Group({ id, name }: { id: string; name?: string }) {
 
   const message = `Join our group "${data.name}" on Habit League. In the app, open League, then Start or join a group, and enter: ${spaced(data.code)}`;
   const leave = () =>
-    Alert.alert(`Leave ${data.name}?`, data.mine && data.board.length > 1 ? 'You run this group. The longest-standing member takes over.' : 'You can come back with the group code.', [
+    ask(`Leave ${data.name}?`, data.mine && data.board.length > 1 ? 'You run this group. The longest-standing member takes over.' : 'You can come back with the group code.', [
       { text: 'Stay', style: 'cancel' },
       { text: 'Leave', style: 'destructive', onPress: () => void run('leave', async () => {
         await api.leaveGroup(id);
-        router.back();
+        goBack();
         await useLeague.getState().refresh();
       }) },
     ]);
@@ -78,7 +81,7 @@ export function Group({ id, name }: { id: string; name?: string }) {
         <Txt variant="label" color="muted">Group code</Txt>
         <Txt variant="score" selectable accessibilityLabel={`Group code: ${data.code.split('').join(' ')}`}>{spaced(data.code)}</Txt>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-          <Button title="Invite people" icon="share" style={{ flexGrow: 1 }} onPress={() => void Share.share({ message })} />
+          <ShareButton title="Invite people" message={message} style={{ flexGrow: 1 }} />
           {data.mine ? (
             <Button title="New code" variant="secondary" hint="The old code stops working" loading={busy === 'code'} onPress={() => void run('code', async () => {
               await api.newGroupCode(id);

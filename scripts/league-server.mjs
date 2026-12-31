@@ -75,6 +75,14 @@ if (process.argv.includes('--demo')) {
 }
 
 createServer((req, res) => {
+  // Lets the web app on this computer in, and no other website.
+  const { origin = '' } = req.headers;
+  if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    res.setHeader('access-control-allow-origin', origin);
+    res.setHeader('access-control-allow-headers', req.headers['access-control-request-headers'] ?? '*');
+    res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+  }
+  if (req.method === 'OPTIONS') return res.writeHead(204).end();
   let raw = '';
   req.on('data', (chunk) => (raw += chunk));
   req.on('end', async () => {

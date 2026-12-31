@@ -44,6 +44,8 @@ const UI = {
   idea: pair('lightbulb.fill', 'lightbulb'),
   addPerson: pair('person.badge.plus', 'person_add'),
   people: pair('person.3.fill', 'groups'),
+  today: pair('checkmark.circle.fill', 'check_circle'),
+  progress: pair('chart.bar.fill', 'bar_chart'),
   trophy: pair('trophy.fill', 'trophy'),
   cheer: pair('hand.thumbsup', 'thumb_up'),
   cheered: pair('hand.thumbsup.fill', 'thumb_up'),
@@ -60,7 +62,7 @@ export function Icon({ name, size = 24, color }: { name: string; size?: number; 
   const colors = useColors();
   const source = name in UI ? UI[name as keyof typeof UI] : (HABIT_ICONS[name as keyof typeof HABIT_ICONS] ?? HABIT_ICONS.star).name;
   return (
-    <View accessible={false} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: size, height: size }}>
+    <View accessible={false} aria-hidden style={{ width: size, height: size }}>
       <Glyph name={source} size={size} color={color ?? colors.text} />
     </View>
   );

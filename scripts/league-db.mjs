@@ -36,7 +36,7 @@ export async function openLeagueDb() {
   const rpc = (uid, name, args = {}) => {
     if (!/^[a-z_]+$/.test(name) || !Object.keys(args).every((k) => /^[a-z_]+$/.test(k))) throw new Error('bad_call');
     const keys = Object.keys(args);
-    const values = keys.map((k) => (k === 'data' ? JSON.stringify(args[k]) : args[k]));
+    const values = keys.map((k) => (typeof args[k] === 'object' && args[k] ? JSON.stringify(args[k]) : args[k]));
     return as(uid, async (tx) => {
       const { rows } = await tx.query(`select public.${name}(${keys.map((k, i) => `${k} => $${i + 1}`).join(', ')}) as result`, values);
       return rows[0].result;

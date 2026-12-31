@@ -28,7 +28,7 @@ function BoardLine({ row, me, live, onChange, group }: { row: Ranked } & Omit<Pr
   const name = mine ? 'You' : row.name;
   const facts = row.place === null
     ? [row.planned ? 'Fewer than 3 check-ins planned' : live ? 'No check-ins yet' : 'No check-ins']
-    : [`${row.done} of ${row.planned} done`, [row.streak > 1 ? `streak ${row.streak}` : null, row.comeback !== null ? `comeback ${row.comeback}` : null].filter(Boolean).join(' · ')].filter(Boolean);
+    : [`${row.done} of ${row.planned} done`, [row.streak > 1 ? `streak\u00a0${row.streak}` : null, row.comeback !== null ? `comeback\u00a0${row.comeback}` : null].filter(Boolean).join(' · ')].filter(Boolean);
   const place = row.place === null ? 'Not ranked' : `Place ${row.place}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: mine || !live ? 0 : spacing.sm, backgroundColor: mine ? colors.accentSoft : undefined }}>

@@ -1,4 +1,4 @@
-// Draws the app icons. Needs Playwright's Chromium: node scripts/icons.mjs <path to a folder with playwright installed>
+// Draws the app icons. Needs Playwright's Chromium: node scripts/icons.mjs <path to a folder with playwright installed> [only names starting with this]
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
@@ -22,14 +22,21 @@ const files = {
   'icon-foreground.png': [1024, mark('#fff', GOLD, 0.62)],
   'icon-monochrome.png': [1024, mark('#fff', '#fff', 0.62)],
   'icon-notification.png': [96, mark('#fff', '#fff', 1.3)],
+  'web/icon-192.png': [192, `<rect width="1024" height="1024" rx="230" fill="${BLUE}"/>${mark('#fff', GOLD, 1)}`],
+  'web/icon-512.png': [512, `<rect width="1024" height="1024" rx="230" fill="${BLUE}"/>${mark('#fff', GOLD, 1)}`],
+  'web/favicon.png': [96, `<rect width="1024" height="1024" rx="230" fill="${BLUE}"/>${mark('#fff', GOLD, 1.12)}`],
+  // Android trims these to its own shape, and iPhones round the corners themselves.
+  'web/icon-maskable-512.png': [512, `<rect width="1024" height="1024" fill="${BLUE}"/>${mark('#fff', GOLD, 0.78)}`],
+  'web/apple-touch-icon.png': [180, `<rect width="1024" height="1024" fill="${BLUE}"/>${mark('#fff', GOLD, 0.92)}`],
   'splash.png': [512, `<circle cx="512" cy="512" r="512" fill="${BLUE}"/>${mark('#fff', GOLD, 0.82)}`],
 };
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM });
 for (const [name, [size, body]] of Object.entries(files)) {
+  if (process.argv[3] && !name.startsWith(process.argv[3])) continue;
   const page = await browser.newPage({ viewport: { width: size, height: size } });
   await page.setContent(`<body style="margin:0"><svg width="${size}" height="${size}" viewBox="0 0 1024 1024" style="display:block">${body}</svg>`);
-  await page.screenshot({ path: new URL(`../assets/${name}`, import.meta.url).pathname, omitBackground: true });
+  await page.screenshot({ path: new URL(name.startsWith('web/') ? `../public/icons/${name.slice(4)}` : `../assets/${name}`, import.meta.url).pathname, omitBackground: true });
   await page.close();
 }
 await browser.close();

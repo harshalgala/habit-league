@@ -1,10 +1,12 @@
 /** Where each icon sits in the Material Symbols font. icon.test.ts checks these against the font's own list. */
 export const GLYPHS = {
   add: 0xe145,
+  bar_chart: 0xe26b,
   bedtime: 0xef44,
   brush: 0xe3ae,
   call: 0xe0b0,
   check: 0xe5ca,
+  check_circle: 0xe86c,
   chevron_left: 0xe5cb,
   chevron_right: 0xe5cc,
   close: 0xe5cd,

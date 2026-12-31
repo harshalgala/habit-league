@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light dark;
+  --background: #f3f4f9;
+  --focus: #2743d9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --background: #0d1020;
+    --focus: #93a6ff;
+  }
+}
+:root[data-theme='dark'] {
+  --background: #0d1020;
+  --focus: #93a6ff;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: var(--background);
+}
+body {
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+#root {
+  display: flex;
+  height: 100%;
+  flex: 1;
+}
+.loading {
+  margin: auto;
+  border-radius: 24px;
+}
+noscript {
+  display: block;
+  padding: 24px;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+/* A ring for people who move around with a keyboard, and none for a mouse or finger. */
+:focus-visible {
+  outline: 3px solid var(--focus) !important;
+  outline-offset: 2px;
+}
+input:focus-visible,
+textarea:focus-visible,
+dialog:focus-visible {
+  outline: none !important;
+}
+input[type='time']:focus-visible {
+  outline: 3px solid var(--focus) !important;
+}
+
+.top-layer {
+  box-sizing: border-box;
+  padding: 0;
+  margin: auto;
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 28%);
+}
+.top-layer::backdrop {
+  background: rgb(8 10 22 / 50%);
+}
+/* On a phone it sits at the bottom, in reach of a thumb. */
+@media (max-width: 599px) {
+  .top-layer {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .top-layer {
+    animation: rise 0.18s ease-out;
+  }
+  .top-layer::backdrop {
+    animation: appear 0.18s ease-out;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}

@@ -30,7 +30,7 @@ export function Calendar({ habit }: { habit: Habit }) {
         <Txt variant="heading" accessibilityRole="header" accessibilityLiveRegion="polite">{formatDay(month, { month: 'long', year: 'numeric' })}</Txt>
         <IconButton icon="forward" label="Later month" disabled={month >= firstOf(today)} onPress={() => setMonth(addDays(end, 1))} />
       </View>
-      <View style={{ flexDirection: 'row' }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <View style={{ flexDirection: 'row' }} aria-hidden>
         {WEEKDAYS.map((d) => (
           <Txt key={d} variant="small" color="muted" maxFontSizeMultiplier={1.4} style={{ flex: 1, textAlign: 'center' }}>{d[0]}</Txt>
         ))}
@@ -50,7 +50,6 @@ export function Calendar({ habit }: { habit: Habit }) {
                 key={date}
                 disabled={!possible}
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !possible }}
                 accessibilityLabel={`${formatDay(date, { weekday: 'long', day: 'numeric', month: 'long' })}, ${possible ? words : 'not started'}`}
                 onPress={() => router.push({ pathname: '/log', params: { habit: habit.id, date } })}
                 style={({ pressed }) => ({

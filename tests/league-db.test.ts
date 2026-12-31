@@ -27,7 +27,7 @@ describe('who can do what', () => {
   });
   it('closes every table to direct access', async () => {
     const { rows } = await api.db.query(`select tablename from pg_tables where schemaname = 'public'`);
-    expect(rows.length).toBe(10);
+    expect(rows.length).toBe(11);
     for (const { tablename } of rows)
       await expect(api.as(asha, (tx: Json) => tx.query(`select * from public.${tablename}`)), tablename).rejects.toThrow(/permission denied/);
   });
@@ -167,14 +167,7 @@ describe('groups', () => {
   });
 });
 
-describe('backup and account', () => {
-  it('keeps a backup to its owner', async () => {
-    await call(asha, 'save_backup', { data: { habits: [1] } });
-    expect((await call(asha, 'load_backup')).data).toEqual({ habits: [1] });
-    expect(await call(ben, 'load_backup')).toBeNull();
-    await call(asha, 'delete_backup');
-    expect(await call(asha, 'load_backup')).toBeNull();
-  });
+describe('account', () => {
   it('deletes everything about a person but keeps their groups alive', async () => {
     const gid = await call(ben, 'create_group', { group_name: 'Relay' });
     const { code } = await call(ben, 'group_detail', { gid, for_week: WEEK });
@@ -185,5 +178,60 @@ describe('backup and account', () => {
     const left = await api.db.query(`select (select count(*) from auth.users where id = $1) + (select count(*) from public.weekly_scores where member = $1)
       + (select count(*) from public.cheers where receiver = $1 or sender = $1) as n`, [ben]);
     expect(Number(left.rows[0].n)).toBe(0);
+  });
+});
+
+describe('sync', () => {
+  const sync = (uid: string | null, copy: string | null, since: number, changes: Json[] = []) => call(uid, 'sync', { copy, since, changes });
+  let member: string, copy: string;
+  beforeAll(async () => {
+    // No league profile: syncing works without joining the league.
+    member = await api.addUser({ email: 'sync@example.com' });
+  });
+
+  it('is only for people who are signed in', async () => {
+    await expect(sync(null, null, 0)).rejects.toThrow(/permission denied/);
+    await expect(call(null, 'sync_status')).rejects.toThrow(/permission denied/);
+    await expect(call(null, 'erase_sync')).rejects.toThrow(/permission denied/);
+  });
+  it('stores changes and hands them to a second device', async () => {
+    expect(await call(member, 'sync_status')).toBeNull();
+    const first = await sync(member, null, 0, [['h1', '', '{"name":"Read"}'], ['h1', '2026-01-02', 'dn1'], ['', '', '{}']]);
+    expect(first).toMatchObject({ seq: 1, applied: true, rows: [] });
+    copy = first.copy;
+    expect(await call(member, 'sync_status')).toEqual({ habits: 1 });
+    expect(await sync(member, null, 0)).toEqual({ copy, seq: 1, applied: false, rows: [['', '', '{}'], ['h1', '', '{"name":"Read"}'], ['h1', '2026-01-02', 'dn1']] });
+  });
+  it('writes nothing for a device that has not seen the latest change', async () => {
+    await sync(member, copy, 1, [['h1', '2026-01-03', 'dn2']]);
+    expect(await sync(member, copy, 1, [['h1', '2026-01-04', 'dn3']])).toMatchObject({ applied: false, seq: 2, rows: [['h1', '2026-01-03', 'dn2']] });
+    expect((await sync(member, copy, 0)).rows.some((r: Json) => r[1] === '2026-01-04')).toBe(false);
+  });
+  it('tells other devices that a habit and its days are gone', async () => {
+    await sync(member, copy, 2, [['h1', '', null]]);
+    expect((await sync(member, copy, 2)).rows).toEqual([['h1', '', null], ['h1', '2026-01-02', null], ['h1', '2026-01-03', null]]);
+    expect(await call(member, 'sync_status')).toEqual({ habits: 0 });
+  });
+  it('keeps members apart', async () => {
+    expect(await call(eve, 'sync_status')).toBeNull();
+    expect(await sync(eve, copy, 3)).toEqual({ gone: true });
+    expect((await sync(eve, null, 0)).copy).not.toBe(copy);
+  });
+  it('refuses what the app would never send', async () => {
+    await expect(sync(member, copy, 3, Array(5001).fill(['h', '', 'x']))).rejects.toThrow('bad_sync');
+    await expect(call(member, 'sync', { copy, since: 3, changes: { a: 1 } })).rejects.toThrow('bad_sync');
+    await expect(sync(member, copy, 3, [['h2', 'yesterday', 'dn1']])).rejects.toThrow(/check constraint/);
+    await expect(sync(member, copy, 3, [['h2', '', 'x'.repeat(20_001)]])).rejects.toThrow(/check constraint/);
+    expect(await sync(member, copy, 3)).toMatchObject({ seq: 3, applied: true });
+  });
+  it('notices an erased copy, even after a new one was started', async () => {
+    await call(member, 'erase_sync');
+    expect(await sync(member, copy, 3)).toEqual({ gone: true });
+    await sync(member, null, 0, [['h3', '', '{}']]);
+    expect(await sync(member, copy, 3)).toEqual({ gone: true });
+  });
+  it('goes with the account', async () => {
+    await call(member, 'delete_account');
+    expect((await api.db.query('select count(*)::int as n from public.sync_rows where member = $1', [member])).rows[0].n).toBe(0);
   });
 });

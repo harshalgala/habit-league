@@ -12,9 +12,12 @@ import { relativeDayInText } from '@/domain/dates';
 import { diagnose, suggestedToday } from '@/domain/diagnosis';
 import { activeHabits, dayProgress, isDue, planOn } from '@/domain/periods';
 import { TIMES_OF_DAY, type DateKey, type Habit } from '@/domain/types';
+import { config } from '@/league/config';
+import { useLeague } from '@/league/store';
 import { spacing, useColors } from '@/theme';
 import { TIME_NAMES } from '../words';
 import { AwayCard, MissCard, SuggestionCard } from './cards';
+import { DeviceCard } from './device-card';
 import { HabitRow } from './habit-row';
 import { WeekStrip } from './week-strip';
 
@@ -22,6 +25,7 @@ const byTime = (a: Habit, b: Habit) => (a.reminder ?? '99').localeCompare(b.remi
 
 function Welcome() {
   const colors = useColors();
+  const signedIn = useLeague((s) => s.signedIn);
   return (
     <>
       <View style={{ gap: spacing.sm }}>
@@ -41,7 +45,7 @@ function Welcome() {
       </Section>
       <View style={{ gap: spacing.sm }}>
         <Button title="Create my own" variant="secondary" onPress={() => router.push('/habit-form')} />
-        <Button title="Restore from another phone" variant="plain" onPress={() => router.push('/settings')} />
+        <Button title="I have habits on another device" variant="plain" onPress={() => router.push(config.enabled && !signedIn ? '/sign-in' : '/settings')} />
       </View>
     </>
   );
@@ -90,6 +94,8 @@ export function Today() {
       {date === today && away ? <AwayCard {...away} /> : null}
       {date === today && questions.length ? <MissCard key={`${questions[0].habit.id}${questions[0].date}`} question={questions[0]} more={questions.length - 1} /> : null}
       {date === today && suggested?.s ? <SuggestionCard suggestion={suggested.s} name={suggested.h.name} /> : null}
+
+      {away || questions.length || suggested?.s ? null : <DeviceCard />}
 
       {TIMES_OF_DAY.map((time) => (
         <Section key={time} title={TIME_NAMES[time]}>

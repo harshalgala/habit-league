@@ -5,6 +5,7 @@ import { dayOf, eachDay } from '@/domain/dates';
 import { applyFix, snooze, withSchedule, type Suggestion } from '@/domain/diagnosis';
 import { currentSchedule, isDue } from '@/domain/periods';
 import { DEFAULT_SETTINGS, type DateKey, type Entry, type Habit, type Reason, type Schedule, type Settings, type Size } from '@/domain/types';
+import { fromDoc, unpackEntry, unpackHabit, type Change } from '@/domain/sync';
 import * as db from './db';
 
 export type Draft = Pick<Habit, 'name' | 'icon' | 'sizes' | 'timeOfDay' | 'reminder'> & { schedule: Schedule };
@@ -24,9 +25,14 @@ type State = Snapshot & {
   takeOff: (from: DateKey, to: DateKey) => void;
   set: (settings: Partial<Settings>) => void;
   restore: (snapshot: Snapshot) => void;
+  /** Takes over changes that came from another device. */
+  adopt: (changes: Change[]) => void;
 };
 
 const saved = db.load();
+
+/** Lets syncing tell a deleted habit from one that storage lost. */
+const noteRemoved = (ids: string[]) => db.setValue('removed', [...new Set([...(db.getValue<string[]>('removed') ?? []), ...ids])]);
 
 export const useHabits = create<State>((set, get) => {
   const update = (id: string, change: (h: Habit) => Habit) => {
@@ -86,6 +92,7 @@ export const useHabits = create<State>((set, get) => {
       }),
 
     remove: (id) => {
+      noteRemoved([id]);
       db.removeHabit(id);
       const logs = { ...get().logs };
       delete logs[id];
@@ -129,10 +136,53 @@ export const useHabits = create<State>((set, get) => {
     },
 
     restore: (snapshot) => {
+      noteRemoved(get().habits.map((h) => h.id));
       db.replaceAll(snapshot);
       set({ ...snapshot, today: dayOf(new Date(), snapshot.settings.dayStartHour) });
+    },
+
+    adopt: (changes) => {
+      if (!changes.length) return;
+      const habits = new Map(get().habits.map((h) => [h.id, h]));
+      const logs = { ...get().logs };
+      const days = new Map<string, Entry[]>();
+      let { settings } = get();
+      for (const [id, day, value] of changes) {
+        if (!id) {
+          settings = { ...settings, ...fromDoc({ '': { '': value ?? '' } }).shared };
+          db.saveSettings(settings);
+        } else if (!day) {
+          const habit = value === null ? null : unpackHabit(value);
+          if (habit) {
+            db.saveHabit(habit);
+            habits.set(id, habit);
+            logs[id] ??= {};
+          } else {
+            db.removeHabit(id);
+            habits.delete(id);
+            delete logs[id];
+          }
+        } else if (logs[id]) {
+          const entry = value === null ? null : unpackEntry(day, value);
+          if (entry) {
+            if (!days.has(id)) days.set(id, []);
+            days.get(id)!.push(entry);
+          } else {
+            db.removeEntry(id, day);
+            logs[id] = { ...logs[id] };
+            delete logs[id][day];
+          }
+        }
+      }
+      for (const [id, entries] of days) {
+        db.saveEntries(id, entries);
+        logs[id] = { ...logs[id], ...Object.fromEntries(entries.map((e) => [e.date, e])) };
+      }
+      set({ habits: [...habits.values()], logs, settings, today: dayOf(new Date(), settings.dayStartHour) });
     },
   };
 });
 
 export const EMPTY: Snapshot = { habits: [], logs: {}, settings: DEFAULT_SETTINGS };
+
+db.onOutsideChange(() => useHabits.setState(db.load()));

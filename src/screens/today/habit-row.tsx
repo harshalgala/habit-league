@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { HABIT_ICONS, Icon } from '@/components/icon';
 import { Mark } from '@/components/mark';
+import { spoken } from '@/components/spoken';
 import { Txt } from '@/components/text';
 import { useHabits } from '@/data/habits';
 import { haptics } from '@/data/haptics';
@@ -42,8 +43,7 @@ export function HabitRow({ habit, date }: { habit: Habit; date: DateKey }) {
     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[habit.name, state, extra].filter(Boolean).join(', ')}
-        accessibilityHint="Choose a size, a day off or a reason"
+        {...spoken([habit.name, state, extra].filter(Boolean).join(', '), 'Choose a size, a day off or a reason')}
         onPress={open}
         style={({ pressed }) => ({
           flex: 1,
@@ -65,7 +65,7 @@ export function HabitRow({ habit, date }: { habit: Habit; date: DateKey }) {
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={`${habit.name}, ${habit.sizes[goal]}`}
-        accessibilityState={{ checked: done }}
+        aria-checked={done}
         onPress={toggle}
         onLongPress={open}
         style={({ pressed }) => ({ width: 72, minHeight: 72, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>

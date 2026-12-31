@@ -1,18 +1,23 @@
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Linking, Pressable, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { ask } from '@/components/ask';
 import { Button } from '@/components/button';
-import { Field, TimeRow } from '@/components/fields';
+import { Field } from '@/components/fields';
+import { goBack } from '@/components/go-back';
 import { HABIT_ICONS, Icon } from '@/components/icon';
 import { Choices, Chip, Row, Screen, Section, SwitchRow } from '@/components/layout';
 import { OnTimeRow } from '@/components/on-time';
 import { Txt } from '@/components/text';
+import { TimeRow } from '@/components/time-row';
+import { web } from '@/data/device';
 import { useHabits, type Draft } from '@/data/habits';
 import { askToNotify } from '@/data/notifications';
 import { suggestedTime } from '@/data/templates';
 import { withReminder, withTimeOfDay } from '@/domain/diagnosis';
 import { WEEKDAYS } from '@/domain/dates';
 import { TIMES_OF_DAY } from '@/domain/types';
+import { config } from '@/league/config';
 import { radius, spacing, TOUCH, useColors } from '@/theme';
 import { TIME_NAMES } from './words';
 
@@ -37,14 +42,14 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
     const clean = { ...draft, name: draft.name.trim(), sizes };
     if (id) edit(id, clean);
     else add(clean);
-    router.back();
+    goBack();
   };
 
   const setReminder = async (on: boolean) => {
     change({ reminder: on ? suggestedTime(draft.timeOfDay) : null });
     if (on && !(await askToNotify())) {
       change({ reminder: null });
-      Alert.alert('Notifications are off', 'Turn them on for Habit League in your phone settings to get reminders.', [
+      ask('Notifications are off', 'Turn them on for Habit League in your phone settings to get reminders.', [
         { text: 'Not now', style: 'cancel' },
         { text: 'Open settings', onPress: () => void Linking.openSettings() },
       ]);
@@ -97,7 +102,7 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
         {schedule.kind === 'days' ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs }}>
             {WEEKDAYS.map((name, day) => (
-              <Chip key={name} role="checkbox" grow spoken={name} label={name.slice(0, 2)} on={schedule.days.includes(day)} onPress={() => toggleDay(day)} />
+              <Chip key={name} role="checkbox" grow narrow spoken={name} label={name.slice(0, 2)} on={schedule.days.includes(day)} onPress={() => toggleDay(day)} />
             ))}
           </View>
         ) : null}
@@ -115,11 +120,14 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
       <View style={{ gap: spacing.md }}>
         <Txt variant="heading" accessibilityRole="header">When</Txt>
         <Choices label="Time of day" value={draft.timeOfDay} options={TIMES_OF_DAY.map((value) => ({ value, label: TIME_NAMES[value] }))} onChange={(timeOfDay) => setDraft((d) => withTimeOfDay(d, timeOfDay))} />
-        <Section>
-          <SwitchRow title="Reminder" detail="Skipped once you've logged it" on={!!draft.reminder} onChange={(on) => void setReminder(on)} />
-          {draft.reminder ? <TimeRow title="Time" time={draft.reminder} onChange={(reminder) => setDraft((d) => withReminder(d, reminder))} /> : null}
-          {draft.reminder ? <OnTimeRow /> : null}
-        </Section>
+        {/* Without accounts nothing connects this browser to a phone that could ring. */}
+        {web && !config.enabled ? null : (
+          <Section>
+            <SwitchRow title="Reminder" detail={web ? 'Comes from the app on your phone, signed in to the same account' : "Skipped once you've logged it"} on={!!draft.reminder} onChange={(on) => void setReminder(on)} />
+            {draft.reminder ? <TimeRow title="Time" time={draft.reminder} onChange={(reminder) => setDraft((d) => withReminder(d, reminder))} /> : null}
+            {draft.reminder ? <OnTimeRow /> : null}
+          </Section>
+        )}
       </View>
 
       <View style={{ gap: spacing.md }}>
@@ -132,7 +140,7 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
                 key={key}
                 accessibilityRole="radio"
                 accessibilityLabel={label}
-                accessibilityState={{ checked: on }}
+                aria-checked={on}
                 onPress={() => change({ icon: key })}
                 style={{ width: TOUCH, height: TOUCH, borderRadius: radius.md, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: on ? colors.accent : colors.sunken }}>
                 <Icon name={key} color={on ? colors.onAccent : colors.text} />
@@ -149,7 +157,7 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
           {paused ? null : (
             <Row title="Pause" detail="Nothing counts as missed until you start again" right={null} onPress={() => {
               edit(id, { ...initial, schedule: { kind: 'paused' } });
-              router.back();
+              goBack();
             }} />
           )}
           <Row title="Archive" right={null} onPress={() => {
@@ -157,7 +165,7 @@ export function HabitForm({ id, initial }: { id?: string; initial: Draft }) {
             router.dismissTo('/');
           }} />
           <Row title="Delete habit and history" danger onPress={() =>
-            Alert.alert(`Delete ${initial.name}?`, "Its whole history goes too. This can't be undone.", [
+            ask(`Delete ${initial.name}?`, "Its whole history goes too. This can't be undone.", [
               { text: 'Keep it', style: 'cancel' },
               { text: 'Delete', style: 'destructive', onPress: () => {
                 router.dismissTo('/');

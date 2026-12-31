@@ -11,6 +11,8 @@ import { api, complete, LeagueError, supabase, type League } from './api';
 type State = {
   /** null while the saved session is being read. */
   signedIn: boolean | null;
+  /** The account's id. */
+  user: string | null;
   data: League | null;
   /** The week `data` is about. */
   week: DateKey | null;
@@ -29,6 +31,7 @@ export const thisWeek = () => weekStart(useHabits.getState().today);
 let latest = 0;
 export const useLeague = create<State>((set, get) => ({
   signedIn: supabase ? null : false,
+  user: null,
   data: saved ? complete(saved.data) : null,
   week: saved?.week ?? null,
   error: null,
@@ -68,7 +71,7 @@ export function myWeek(week: DateKey) {
 }
 
 let sent = '';
-/** Sends this week and last week, but only when something changed. Failures wait for the next change or app start. */
+/** Use share() in data/sync, which checks first that this device has the whole picture. Sends this week and last week, but only when something changed. Failures wait for the next change or app start. */
 export async function shareScores() {
   const { signedIn, data, refresh, week } = useLeague.getState();
   if (!signedIn || !data?.me) return;
@@ -81,7 +84,7 @@ export async function shareScores() {
     sent = key;
     await refresh(week ?? current);
   } catch {
-    // Offline is normal. The score is worked out again from the phone's own log next time.
+    // Offline is normal. The score is worked out again from the log next time.
   }
 }
 
@@ -91,10 +94,10 @@ supabase?.auth.onAuthStateChange((event, session) => {
   if (event === 'SIGNED_OUT') {
     sent = '';
     deleteValue('league');
-    useLeague.setState({ signedIn: false, data: null, week: null, error: null, loading: false });
+    useLeague.setState({ signedIn: false, user: null, data: null, week: null, error: null, loading: false });
   } else if (was !== signedIn) {
-    useLeague.setState({ signedIn });
+    useLeague.setState({ signedIn, user: session?.user.id ?? null });
     // Supabase holds a lock during this callback, so calls to it have to wait for the next tick.
-    if (signedIn) setTimeout(() => void useLeague.getState().refresh(thisWeek()).then(shareScores), 0);
+    if (signedIn) setTimeout(() => void useLeague.getState().refresh(thisWeek()), 0);
   }
 });

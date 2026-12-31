@@ -1,4 +1,4 @@
-/** A calendar day on the user's phone, as YYYY-MM-DD. */
+/** A calendar day where the user is, as YYYY-MM-DD. */
 export type DateKey = string;
 
 export type Size = 'tiny' | 'normal' | 'stretch';
@@ -62,7 +62,6 @@ export type Settings = {
   dayStartHour: number;
   /** The last day of a gap the user chose to carry on from. */
   gapSeen: DateKey | null;
-  cloudBackup: boolean;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,5 +69,4 @@ export const DEFAULT_SETTINGS: Settings = {
   eveningCheckIn: null,
   dayStartHour: 0,
   gapSeen: null,
-  cloudBackup: false,
 };

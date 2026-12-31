@@ -4,11 +4,13 @@ import { Icon } from '@/components/icon';
 import { Chip, Panel } from '@/components/layout';
 import { Txt } from '@/components/text';
 import { useHabits } from '@/data/habits';
+import { web } from '@/data/device';
 import { haptics } from '@/data/haptics';
 import { relativeDayInText } from '@/domain/dates';
 import type { Question } from '@/domain/check-in';
 import type { Suggestion } from '@/domain/diagnosis';
 import { REASONS, type DateKey } from '@/domain/types';
+import { config } from '@/league/config';
 import { spacing, useColors } from '@/theme';
 import { plural, REASON_NAMES } from '../words';
 
@@ -63,6 +65,7 @@ export function SuggestionCard({ suggestion, name }: { suggestion: Suggestion; n
         <View style={{ flex: 1, gap: spacing.xs }}>
           <Txt variant="heading" accessibilityRole="header">{name}</Txt>
           <Txt>{suggestion.finding} {suggestion.proposal}</Txt>
+          {web && suggestion.fix.type === 'remind' ? <Txt variant="small" color="muted">{config.enabled ? 'Reminders come from the app on your phone.' : "A web page can't remind you. The phone app can."}</Txt> : null}
         </View>
       </View>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>

@@ -1,18 +1,20 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { ask } from '@/components/ask';
 import { Avatar } from '@/components/avatar';
+import { goBack } from '@/components/go-back';
 import { Row, Section } from '@/components/layout';
+import { Sheet } from '@/components/sheet';
 import { Txt } from '@/components/text';
 import { api } from '@/league/api';
 import { useLeague } from '@/league/store';
 import { useAction } from '@/league/use-action';
-import { spacing, useColors } from '@/theme';
+import { spacing } from '@/theme';
 
 const REPORTS = ['Offensive name', 'Harassment', 'Pretending to be someone else'];
 
 export function PersonSheet({ id, name, color, group }: { id: string; name: string; color: number; group?: string }) {
-  const colors = useColors();
   const { data, run: change } = useLeague();
   const { error, run } = useAction();
   const [reporting, setReporting] = useState(false);
@@ -20,17 +22,20 @@ export function PersonSheet({ id, name, color, group }: { id: string; name: stri
   const friend = data?.board.some((r) => r.id === id);
 
   const confirm = (title: string, detail: string, label: string, work: () => Promise<unknown>) =>
-    Alert.alert(title, detail, [
+    ask(title, detail, [
       { text: 'Cancel', style: 'cancel' },
-      { text: label, style: 'destructive', onPress: () => void run('do', () => change(work)).then((ok) => ok && router.back()) },
+      { text: label, style: 'destructive', onPress: () => void run('do', () => change(work)).then((ok) => ok && goBack()) },
     ]);
 
   return (
-    <View style={{ padding: spacing.lg, paddingTop: spacing.xl, paddingBottom: spacing.xxl, gap: spacing.lg, backgroundColor: colors.background }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
-        <Avatar name={name} color={color} size={48} />
-        <Txt variant="title" accessibilityRole="header" style={{ flex: 1 }}>{name}</Txt>
-      </View>
+    <Sheet
+      label={name}
+      header={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+          <Avatar name={name} color={color} size={48} />
+          <Txt variant="title" accessibilityRole="header" style={{ flex: 1 }}>{name}</Txt>
+        </View>
+      }>
       {error ? <Txt color="danger" accessibilityRole="alert">{error}</Txt> : null}
       <Section>
         {friend ? (
@@ -47,6 +52,6 @@ export function PersonSheet({ id, name, color, group }: { id: string; name: stri
             ))
           : null}
       </Section>
-    </View>
+    </Sheet>
   );
 }

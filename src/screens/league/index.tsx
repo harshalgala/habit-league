@@ -7,11 +7,13 @@ import { Field } from '@/components/fields';
 import { Icon } from '@/components/icon';
 import { Choices, Panel, Row, Screen, Section } from '@/components/layout';
 import { Txt } from '@/components/text';
+import { HERE } from '@/data/device';
 import { useHabits } from '@/data/habits';
+import { share } from '@/data/sync';
 import { addDays, weekStart } from '@/domain/dates';
 import { api } from '@/league/api';
 import { config } from '@/league/config';
-import { shareScores, useLeague } from '@/league/store';
+import { useLeague } from '@/league/store';
 import { useAction } from '@/league/use-action';
 import { spacing, useColors } from '@/theme';
 import { plural } from '../words';
@@ -31,7 +33,7 @@ function Intro() {
       ) : (
         <Panel>
           <Txt variant="heading">Leagues aren't available in this version yet</Txt>
-          <Txt color="muted">Everything else works, and your scores are already being counted on this phone. See them in Progress.</Txt>
+          <Txt color="muted">{`Everything else works, and your scores are already being counted ${HERE}. See them in Progress.`}</Txt>
         </Panel>
       )}
       <Button title="How scores work" variant="secondary" onPress={() => router.push('/how-it-works')} />
@@ -57,7 +59,7 @@ function NameForm() {
           void run('name', async () => {
             const color = [...name].reduce((n, c) => n + c.charCodeAt(0), 0) % 8;
             await useLeague.getState().run(() => api.setProfile(name, color));
-            await shareScores();
+            await share();
           })
         }
       />

@@ -1,6 +1,7 @@
 import { ActivityIndicator, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import { radius, spacing, TOUCH, useColors } from '@/theme';
 import { Icon, type IconName } from './icon';
+import { spoken } from './spoken';
 import { Txt } from './text';
 
 type Props = {
@@ -26,9 +27,8 @@ export function Button({ title, onPress, variant = 'primary', icon, loading, dis
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={title}
-      accessibilityHint={hint}
-      accessibilityState={{ disabled: !!blocked, busy: !!loading }}
+      {...spoken(title, hint)}
+      aria-busy={!!loading}
       disabled={blocked}
       onPress={onPress}
       style={({ pressed }) => [
@@ -67,7 +67,6 @@ export function IconButton({ icon, label, onPress, color, disabled, done }: { ic
       key={done ? 'done' : 'open'}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!(disabled || done) }}
       disabled={disabled || done}
       onPress={onPress}
       style={({ pressed }) => ({

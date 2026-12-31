@@ -84,3 +84,6 @@ export const replaceAll = (s: Snapshot) =>
     }
     saveSettings(s.settings);
   });
+
+/** Browsers can have the app open in two tabs. A phone can't. */
+export const onOutsideChange = (_run: () => void) => {};

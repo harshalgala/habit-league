@@ -94,7 +94,6 @@ export function readSettings(v: unknown): Settings {
     eveningCheckIn: isTime(s.eveningCheckIn) ? s.eveningCheckIn : null,
     dayStartHour: Number.isInteger(hour) && hour >= 0 && hour <= 5 ? hour : 0,
     gapSeen: dateOrNull(s.gapSeen),
-    cloudBackup: s.cloudBackup === true,
   };
 }
 
