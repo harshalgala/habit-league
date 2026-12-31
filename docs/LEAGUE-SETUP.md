@@ -1,0 +1,26 @@
+# Setting up leagues
+
+Leagues run on [Supabase](https://supabase.com). Use a project of its own, not one shared with another app.
+
+1. **Create a project** at supabase.com and pick the region closest to your users.
+2. **Create the database.** Open *SQL Editor*, paste [`supabase/migrations/20261230000000_league.sql`](../supabase/migrations/20261230000000_league.sql) and run it once.
+3. **Send codes instead of links.** In *Authentication → Emails*, change both the *Magic Link* and *Confirm signup* templates so the message contains `{{ .Token }}`:
+   ```html
+   <p>Your Habit League code is <strong>{{ .Token }}</strong></p>
+   ```
+   In the email provider settings, set the code length to 6.
+4. **Connect an email sender.** Supabase's built-in sender is for testing and only reaches your own team. In *Authentication → SMTP Settings*, add a provider such as Resend, Brevo or Amazon SES.
+5. **Give the app its two values.** Copy `.env.example` to `.env` and fill in the project URL and the *publishable* key from *Settings → API Keys*. Never put the secret key in the app.
+6. **Restart** with `npm start -- --clear`, sign in on two phones and add each other.
+
+## Phone numbers
+
+People can always add a friend by number: the app opens their messages with their friend code ready to send, which costs nothing.
+
+For requests to arrive by themselves, both people need to prove their number with a text-message code. That needs a paid provider (Twilio, MessageBird or Vonage) in *Authentication → Sign In / Providers → Phone*. In India, senders also have to register with DLT. Once it works, set `EXPO_PUBLIC_PHONE_SIGN_IN=1`.
+
+## Before you publish
+
+- Turn on CAPTCHA and check the rate limits under *Authentication*, so nobody can run up your email or text-message bill.
+- Read the `reports` table regularly. App stores expect reports about people to be handled.
+- Both stores ask for a privacy policy page and a way to request account deletion on the web, as well as the one in the app.
