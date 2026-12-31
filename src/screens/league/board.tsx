@@ -16,7 +16,7 @@ function Place({ place }: { place: number | null }) {
   const first = place === 1;
   return (
     // The key makes a new view when first place changes hands: Android drops the rounded corners of one that gains a background later.
-    <View key={first ? 'first' : 'other'} style={{ minWidth: 32, height: 32, borderRadius: radius.sm, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: first ? colors.gold : undefined }}>
+    <View key={first ? 'first' : 'other'} style={{ minWidth: 32, minHeight: 32, borderRadius: radius.sm, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: first ? colors.gold : undefined }}>
       <Txt variant="title" color={first ? 'onGold' : 'muted'} maxFontSizeMultiplier={1.2}>{place ?? '–'}</Txt>
     </View>
   );
