@@ -21,6 +21,7 @@ export function AddFriend() {
   const [contact, setContact] = useState('');
   const [code, setCode] = useState('');
   const [note, setNote] = useState<string | null>(null);
+  const [invited, setInvited] = useState('');
   const invite = useAction();
   const byCode = useAction();
   const other = useAction();
@@ -34,8 +35,11 @@ export function AddFriend() {
 
   const send = () => void invite.run('invite', async () => {
     setNote(null);
-    await change(() => api.invite(kind, contact));
-    setNote(`Invite saved. If ${contact.trim()} is or becomes a member, they'll see your request in their League tab. Send them your code too, so they know.`);
+    const to = contact.trim();
+    await change(() => api.invite(kind, to));
+    setInvited(to);
+    setContact(kind === 'phone' ? dialPrefix() : '');
+    setNote(`Request saved. If ${to} is or becomes a member, they'll see your request in their League tab. Send them your code too, so they know.`);
   });
   const add = () => void byCode.run('code', async () => {
     setNote(null);
@@ -43,8 +47,8 @@ export function AddFriend() {
     setCode('');
     setNote(`You and ${person.name} are now friends.`);
   });
-  const text = () => {
-    const to = kind === 'email' ? `mailto:${contact.trim()}?subject=${encodeURIComponent('Habit League')}&` : `sms:${contact.replace(/[\s().-]/g, '')}?`;
+  const text = (friend: string) => {
+    const to = friend.includes('@') ? `mailto:${friend}?subject=${encodeURIComponent('Habit League')}&` : `sms:${friend.replace(/[\s().-]/g, '')}?`;
     // Phones without a mail or SMS app still get the share sheet.
     Linking.openURL(`${to}body=${encodeURIComponent(message)}`).catch(() => Share.share({ message }));
   };
@@ -65,7 +69,7 @@ export function AddFriend() {
       {note ? (
         <Panel tone="accentSoft">
           <Txt accessibilityLiveRegion="polite">{note}</Txt>
-          {note.startsWith('Invite') ? <Button title={kind === 'email' ? 'Email my code' : 'Text my code'} variant="secondary" onPress={text} /> : null}
+          {note.startsWith('Request') ? <Button title={invited.includes('@') ? 'Email my code' : 'Text my code'} variant="secondary" onPress={() => text(invited)} /> : null}
         </Panel>
       ) : null}
 
@@ -85,7 +89,7 @@ export function AddFriend() {
           hint={textOnly ? 'Include the country code, like +91. This opens your messages with your code ready to send, and you become friends when they enter it.' : kind === 'phone' ? 'Include the country code, like +91.' : undefined}
         />
         {textOnly ? (
-          <Button title="Text them my code" disabled={!validPhone} onPress={text} />
+          <Button title="Text them my code" disabled={!validPhone} onPress={() => text(contact)} />
         ) : (
           <Button title="Send request" disabled={contact.trim().length < 5} loading={invite.busy === 'invite'} onPress={send} />
         )}

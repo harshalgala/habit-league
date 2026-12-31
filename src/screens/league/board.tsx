@@ -15,7 +15,8 @@ function Place({ place }: { place: number | null }) {
   const colors = useColors();
   const first = place === 1;
   return (
-    <View style={{ minWidth: 32, height: 32, borderRadius: radius.sm, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: first ? colors.gold : undefined }}>
+    // The key makes a new view when first place changes hands: Android drops the rounded corners of one that gains a background later.
+    <View key={first ? 'first' : 'other'} style={{ minWidth: 32, height: 32, borderRadius: radius.sm, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', backgroundColor: first ? colors.gold : undefined }}>
       <Txt variant="title" color={first ? 'onGold' : 'muted'} maxFontSizeMultiplier={1.2}>{place ?? '–'}</Txt>
     </View>
   );
@@ -26,8 +27,8 @@ function BoardLine({ row, me, live, onChange, group }: { row: Ranked } & Omit<Pr
   const mine = row.id === me;
   const name = mine ? 'You' : row.name;
   const facts = row.place === null
-    ? [row.planned ? 'Fewer than 3 check-ins planned' : 'No check-ins yet']
-    : [`${row.done} of ${row.planned} done`, row.streak > 1 ? `streak ${row.streak}` : null, row.comeback !== null ? `comeback ${row.comeback}` : null].filter(Boolean);
+    ? [row.planned ? 'Fewer than 3 check-ins planned' : live ? 'No check-ins yet' : 'No check-ins']
+    : [`${row.done} of ${row.planned} done`, [row.streak > 1 ? `streak ${row.streak}` : null, row.comeback !== null ? `comeback ${row.comeback}` : null].filter(Boolean).join(' · ')].filter(Boolean);
   const place = row.place === null ? 'Not ranked' : `Place ${row.place}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: mine ? colors.accentSoft : undefined }}>
@@ -41,7 +42,7 @@ function BoardLine({ row, me, live, onChange, group }: { row: Ranked } & Omit<Pr
         <Avatar name={row.name} color={row.color} />
         <View style={{ flex: 1 }}>
           <Txt variant="heading">{name}</Txt>
-          <Txt variant="small" color="muted">{facts.join(' · ')}</Txt>
+          {facts.map((fact) => <Txt key={fact} variant="small" color="muted">{fact}</Txt>)}
         </View>
         <Txt variant="number" color={row.place === null ? 'muted' : 'text'} maxFontSizeMultiplier={1.5}>{row.score}</Txt>
       </Pressable>
@@ -50,7 +51,7 @@ function BoardLine({ row, me, live, onChange, group }: { row: Ranked } & Omit<Pr
           icon={row.cheered ? 'cheered' : 'cheer'}
           label={row.cheered ? `You cheered ${row.name} today` : `Cheer ${row.name}`}
           color={row.cheered ? colors.accent : colors.muted}
-          disabled={row.cheered}
+          done={row.cheered}
           onPress={() => {
             haptics.success();
             onChange(() => api.cheer(row.id));
